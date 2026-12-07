@@ -6,84 +6,76 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.markyread.controller.PrincipalController"
-            prefWidth="1260.0" prefHeight="740.0"
-            style="-fx-background-color: #f4f6f9;">
+            stylesheets="@styles.css"
+            styleClass="root-pane"
+            prefWidth="1280.0" prefHeight="750.0">
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="15.0"
-              style="-fx-background-color: #1f4e78; -fx-padding: 14 20 14 20;">
-            <Label text="MarkyRead - Gestor de Lecturas y Highlights Markdown"
-                   style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+        <HBox alignment="CENTER_LEFT" spacing="15.0" styleClass="top-bar">
+            <Label text="MarkyRead - Gestor de Lecturas y Highlights Markdown" styleClass="app-title"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="lblResumenCatalogo" text="Textos: 0 | Tiempo pendiente: 0.0 min"
-                   style="-fx-text-fill: #d9e1f2; -fx-font-size: 13px; -fx-font-weight: bold;"/>
+            <Label fx:id="lblResumenCatalogo" text="Textos: 0 | Tiempo pendiente: 0.0 min" styleClass="sub-title"/>
             <Button fx:id="btnMarcadorRapido" text="Marcador Rápido (Ctrl+C)"
-                    onAction="#handleAbrirMarcadorRapido"
-                    style="-fx-background-color: #f39c12; -fx-text-fill: #1a1a1a; -fx-font-weight: bold; -fx-padding: 7 14 7 14; -fx-cursor: hand;"/>
+                    onAction="#handleAbrirMarcadorRapido" styleClass="btn-accent"/>
         </HBox>
     </top>
 
     <center>
-        <SplitPane dividerPositions="0.65" style="-fx-padding: 12;">
-            <!-- Panel Izquierdo: Búsqueda en tiempo real, botón Nuevo Texto, TableView y barra de acciones -->
+        <SplitPane dividerPositions="0.66" style="-fx-padding: 12;">
             <VBox spacing="10.0" style="-fx-padding: 8;">
                 <HBox spacing="8.0" alignment="CENTER_LEFT">
-                    <Label text="Buscar:" style="-fx-font-weight: bold;"/>
+                    <Label text="Filtro:" style="-fx-font-weight: bold;"/>
                     <TextField fx:id="txtBuscar"
-                               promptText="Filtrar en tiempo real por código, título, autor o estado..."
+                               promptText="Buscar por código, título, autor o contenido de highlights..."
                                HBox.hgrow="ALWAYS"/>
-                    <ComboBox fx:id="cmbFiltroTipo" prefWidth="155.0"/>
+                    <ComboBox fx:id="cmbFiltroTipo" prefWidth="145.0"/>
+                    <ComboBox fx:id="cmbFiltroEstado" prefWidth="145.0"/>
+                    <Button text="Limpiar" onAction="#handleLimpiarFiltros" styleClass="btn-subtle"/>
                     <Button fx:id="btnNuevoTextoBarra" text="+ Nuevo Texto"
-                            onAction="#handleLimpiarFormulario"
-                            style="-fx-background-color: #1f4e78; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 6 12 6 12;"/>
+                            onAction="#handleLimpiarFormulario" styleClass="btn-primary"/>
                 </HBox>
 
                 <TableView fx:id="tablaPublicaciones" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colCodigo" text="Código" prefWidth="105.0"/>
                         <TableColumn fx:id="colTipo" text="Tipo" prefWidth="115.0"/>
-                        <TableColumn fx:id="colTitulo" text="Título" prefWidth="190.0"/>
-                        <TableColumn fx:id="colAutor" text="Autor" prefWidth="135.0"/>
+                        <TableColumn fx:id="colTitulo" text="Título" prefWidth="160.0"/>
+                        <TableColumn fx:id="colAutor" text="Autor" prefWidth="130.0"/>
                         <TableColumn fx:id="colProgreso" text="Pág." prefWidth="65.0"/>
+                        <TableColumn fx:id="colHighlights" text="Highlights" prefWidth="72.0"/>
                         <TableColumn fx:id="colEstado" text="Estado" prefWidth="95.0"/>
-                        <TableColumn fx:id="colTiempoRestante" text="T. Restante" prefWidth="85.0"/>
+                        <TableColumn fx:id="colTiempoRestante" text="T. Restante" prefWidth="92.0"/>
                     </columns>
                 </TableView>
 
-                <HBox spacing="10.0" alignment="CENTER_LEFT"
-                      style="-fx-background-color: white; -fx-padding: 10; -fx-border-color: #d0d7de; -fx-border-radius: 4;">
+                <HBox spacing="10.0" alignment="CENTER_LEFT" styleClass="action-bar">
                     <Label text="Pág. actual:" style="-fx-font-weight: bold;"/>
-                    <TextField fx:id="txtNuevaPagina" prefWidth="65.0" promptText="N°"/>
+                    <TextField fx:id="txtNuevaPagina" prefWidth="60.0" promptText="N°"/>
                     <Button fx:id="btnActualizarAvance" text="Actualizar Avance"
-                            onAction="#handleActualizarAvance"
-                            style="-fx-background-color: #2f5597; -fx-text-fill: white;"/>
+                            onAction="#handleActualizarAvance" styleClass="btn-secondary"/>
                     <Separator orientation="VERTICAL"/>
-                    <ComboBox fx:id="cmbEstadoManual" prefWidth="130.0"/>
+                    <ComboBox fx:id="cmbEstadoManual" prefWidth="125.0"/>
                     <Button fx:id="btnCambiarEstado" text="Cambiar Estado"
                             onAction="#handleCambiarEstado"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button fx:id="btnGestionarMarcadores" text="Highlights y Exportar .MD"
-                            onAction="#handleAbrirMarcadores"
-                            style="-fx-background-color: #1e7e34; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                            onAction="#handleAbrirMarcadores" styleClass="btn-success"/>
                 </HBox>
             </VBox>
 
-            <!-- Panel Derecho: Formulario CRUD de Textos -->
-            <VBox spacing="7.0" style="-fx-padding: 14; -fx-background-color: white;">
+            <VBox spacing="8.0" styleClass="card-panel">
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
-                    <Label fx:id="lblTituloFormulario" text="Nuevo Texto"
-                           style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1f4e78;"/>
+                    <Label fx:id="lblTituloFormulario" text="Nuevo Texto" styleClass="section-heading"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button fx:id="btnLimpiar" text="Vaciar Campos"
-                            onAction="#handleLimpiarFormulario"
-                            style="-fx-font-size: 11px;"/>
+                            onAction="#handleLimpiarFormulario" style="-fx-font-size: 11px;"/>
                 </HBox>
 
                 <Label text="Tipo de Texto:"/>
                 <ComboBox fx:id="cmbTipoPublicacion" maxWidth="Infinity"
                           onAction="#handleCambioTipoFormulario"/>
 
-                <Label text="Código Autogenerado (C5):"/>
+                <Label text="Código Autogenerado:"/>
                 <TextField fx:id="txtCodigo" editable="false" styleClass="readonly-field"/>
 
                 <Label text="Título:"/>
@@ -103,12 +95,8 @@
                     </VBox>
                 </HBox>
 
-                <Label text="Ruta de Archivo (.txt, .md, .pdf):"/>
-                <TextField fx:id="txtRutaArchivo" promptText="Ej: docs/mi_texto.pdf"/>
-
                 <Separator/>
-                <Label text="Atributos Específicos del Subtipo"
-                       style="-fx-font-weight: bold; -fx-text-fill: #2f5597;"/>
+                <Label text="Atributos Específicos del Subtipo" styleClass="subsection-heading"/>
 
                 <Label fx:id="lblCampoEspecifico1" text="Área Temática:"/>
                 <ComboBox fx:id="cmbEspecifico1" maxWidth="Infinity"/>
@@ -118,21 +106,18 @@
                 <TextField fx:id="txtAnioPublicacion" promptText="Año (1950 - 2026)"
                            visible="false" managed="false"/>
 
-                <HBox spacing="8.0" style="-fx-padding: 8 0 0 0;">
+                <HBox spacing="8.0" style="-fx-padding: 10 0 0 0;">
                     <Button fx:id="btnGuardar" text="Registrar Texto"
                             onAction="#handleGuardarPublicacion"
-                            maxWidth="Infinity" HBox.hgrow="ALWAYS"
-                            style="-fx-background-color: #1f4e78; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8;"/>
+                            maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="btn-primary"/>
                     <Button fx:id="btnActualizar" text="Guardar Cambios"
                             onAction="#handleModificarPublicacion"
-                            maxWidth="Infinity" HBox.hgrow="ALWAYS"
-                            style="-fx-padding: 8;"/>
+                            maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 </HBox>
 
                 <Button fx:id="btnEliminar" text="Eliminar Texto Seleccionado"
                         onAction="#handleEliminarPublicacion"
-                        maxWidth="Infinity"
-                        style="-fx-background-color: #c0392b; -fx-text-fill: white; -fx-padding: 7;"/>
+                        maxWidth="Infinity" styleClass="btn-danger"/>
             </VBox>
         </SplitPane>
     </center>

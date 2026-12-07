@@ -20,12 +20,15 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.URL;
+import java.util.Optional;
 
 public class PrincipalController {
 
     @FXML private Label lblResumenCatalogo;
     @FXML private TextField txtBuscar;
     @FXML private ComboBox<String> cmbFiltroTipo;
+    @FXML private ComboBox<String> cmbFiltroEstado;
 
     @FXML private TableView<Publicacion> tablaPublicaciones;
     @FXML private TableColumn<Publicacion, String> colCodigo;
@@ -33,6 +36,7 @@ public class PrincipalController {
     @FXML private TableColumn<Publicacion, String> colTitulo;
     @FXML private TableColumn<Publicacion, String> colAutor;
     @FXML private TableColumn<Publicacion, String> colProgreso;
+    @FXML private TableColumn<Publicacion, String> colHighlights;
     @FXML private TableColumn<Publicacion, String> colEstado;
     @FXML private TableColumn<Publicacion, String> colTiempoRestante;
 
@@ -46,7 +50,6 @@ public class PrincipalController {
     @FXML private TextField txtAutor;
     @FXML private TextField txtTotalPaginas;
     @FXML private TextField txtPaginaActual;
-    @FXML private TextField txtRutaArchivo;
 
     @FXML private Label lblCampoEspecifico1;
     @FXML private ComboBox<String> cmbEspecifico1;
@@ -61,15 +64,18 @@ public class PrincipalController {
     private BibliotecaRepository repository;
     private final ObservableList<Publicacion> listaObservable = FXCollections.observableArrayList();
     private FilteredList<Publicacion> listaFiltrada;
+    private boolean modoEdicion = false;
 
     public void setRepository(BibliotecaRepository repository) {
         this.repository = repository;
         cargarDatosDesdeBD();
+        generarCodigoAutomatico();
     }
 
     @FXML
     public void initialize() {
         configurarColumnasTabla();
+        configurarEstiloFilasPorEstado();
         configurarCombos();
         configurarFiltradoEnTiempoReal();
         configurarSeleccionTabla();
@@ -85,8 +91,34 @@ public class PrincipalController {
         colProgreso.setCellValueFactory(cell -> new SimpleStringProperty(
                 cell.getValue().getPaginaActual() + "/" + cell.getValue().getTotalPaginas()
         ));
+        colHighlights.setCellValueFactory(cell -> new SimpleStringProperty(
+                cell.getValue().getMarcadores().size() + "/30"
+        ));
         colEstado.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getEstado().name()));
         colTiempoRestante.setCellValueFactory(new PropertyValueFactory<>("tiempoEstimadoTexto"));
+    }
+
+    private void configurarEstiloFilasPorEstado() {
+        tablaPublicaciones.setRowFactory(tv -> new TableRow<>() {
+            @Override
+            protected void updateItem(Publicacion item, boolean empty) {
+                super.updateItem(item, empty);
+                getStyleClass().removeAll(
+                        "estado-pendiente", "estado-en-lectura", "estado-pausada",
+                        "estado-finalizada", "estado-archivada"
+                );
+                if (!empty && item != null) {
+                    String claseEstado = switch (item.getEstado()) {
+                        case PENDIENTE -> "estado-pendiente";
+                        case EN_LECTURA -> "estado-en-lectura";
+                        case PAUSADA -> "estado-pausada";
+                        case FINALIZADA -> "estado-finalizada";
+                        case ARCHIVADA -> "estado-archivada";
+                    };
+                    getStyleClass().add(claseEstado);
+                }
+            }
+        });
     }
 
     private void configurarCombos() {
@@ -100,6 +132,13 @@ public class PrincipalController {
         ));
         cmbFiltroTipo.getSelectionModel().selectFirst();
 
+        ObservableList<String> estadosFiltro = FXCollections.observableArrayList("Todos los estados");
+        for (EstadoLectura est : EstadoLectura.values()) {
+            estadosFiltro.add(est.name());
+        }
+        cmbFiltroEstado.setItems(estadosFiltro);
+        cmbFiltroEstado.getSelectionModel().selectFirst();
+
         cmbEstadoManual.setItems(FXCollections.observableArrayList(EstadoLectura.values()));
         cmbEstadoManual.getSelectionModel().selectFirst();
     }
@@ -109,6 +148,7 @@ public class PrincipalController {
 
         txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> aplicarFiltros());
         cmbFiltroTipo.valueProperty().addListener((obs, viejo, nuevo) -> aplicarFiltros());
+        cmbFiltroEstado.valueProperty().addListener((obs, viejo, nuevo) -> aplicarFiltros());
 
         SortedList<Publicacion> listaOrdenada = new SortedList<>(listaFiltrada);
         listaOrdenada.comparatorProperty().bind(tablaPublicaciones.comparatorProperty());
@@ -118,19 +158,41 @@ public class PrincipalController {
     private void aplicarFiltros() {
         String texto = (txtBuscar.getText() == null) ? "" : txtBuscar.getText().trim().toLowerCase();
         String tipoFiltro = cmbFiltroTipo.getValue();
+        String estadoFiltro = cmbFiltroEstado.getValue();
 
         listaFiltrada.setPredicate(pub -> {
             boolean coincideTipo = (tipoFiltro == null || "Todos los tipos".equals(tipoFiltro))
                     || pub.getTipoNombre().equals(tipoFiltro);
 
+            boolean coincideEstado = (estadoFiltro == null || "Todos los estados".equals(estadoFiltro))
+                    || pub.getEstado().name().equals(estadoFiltro);
+
             boolean coincideTexto = texto.isEmpty()
                     || pub.getCodigo().toLowerCase().contains(texto)
                     || pub.getTitulo().toLowerCase().contains(texto)
                     || pub.getAutor().toLowerCase().contains(texto)
-                    || pub.getEstado().name().toLowerCase().contains(texto);
+                    || coincideConAlgunHighlight(pub, texto);
 
-            return coincideTipo && coincideTexto;
+            return coincideTipo && coincideEstado && coincideTexto;
         });
+    }
+
+    private boolean coincideConAlgunHighlight(Publicacion pub, String texto) {
+        for (Marcador m : pub.getMarcadores()) {
+            if (m.getEtiqueta().toLowerCase().contains(texto)
+                    || m.getTituloSeccion().toLowerCase().contains(texto)
+                    || m.getCitaDestacada().toLowerCase().contains(texto)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @FXML
+    public void handleLimpiarFiltros() {
+        txtBuscar.clear();
+        cmbFiltroTipo.getSelectionModel().selectFirst();
+        cmbFiltroEstado.getSelectionModel().selectFirst();
     }
 
     private void configurarSeleccionTabla() {
@@ -142,20 +204,38 @@ public class PrincipalController {
     }
 
     private void actualizarModoFormulario(boolean enEdicion, String codigoTexto) {
+        this.modoEdicion = enEdicion;
         if (enEdicion) {
             lblTituloFormulario.setText("Editando Texto: " + codigoTexto);
-            txtCodigo.setDisable(true);
             cmbTipoPublicacion.setDisable(true);
             btnGuardar.setDisable(true);
             btnActualizar.setDisable(false);
             btnEliminar.setDisable(false);
         } else {
             lblTituloFormulario.setText("Nuevo Texto");
-            txtCodigo.setDisable(false);
             cmbTipoPublicacion.setDisable(false);
             btnGuardar.setDisable(false);
             btnActualizar.setDisable(true);
             btnEliminar.setDisable(true);
+            generarCodigoAutomatico();
+        }
+    }
+
+    private void generarCodigoAutomatico() {
+        if (repository == null || modoEdicion) return;
+        try {
+            String tipoActual = (cmbTipoPublicacion.getValue() != null)
+                    ? cmbTipoPublicacion.getValue()
+                    : "Libro Técnico";
+            String siguiente = repository.generarSiguienteCodigo(tipoActual);
+            txtCodigo.setText(siguiente);
+        } catch (PersistenciaException e) {
+            String prefijo = switch (cmbTipoPublicacion.getValue()) {
+                case "Libro Literario" -> "PUB-LIT-0001";
+                case "Artículo Académico" -> "PUB-ART-0001";
+                default -> "PUB-TEC-0001";
+            };
+            txtCodigo.setText(prefijo);
         }
     }
 
@@ -207,15 +287,19 @@ public class PrincipalController {
             txtAnioPublicacion.setVisible(true);
             txtAnioPublicacion.setManaged(true);
         }
+
+        if (!modoEdicion) {
+            generarCodigoAutomatico();
+        }
     }
 
     private void cargarEnFormulario(Publicacion p) {
+        this.modoEdicion = true;
         txtCodigo.setText(p.getCodigo());
         txtTitulo.setText(p.getTitulo());
         txtAutor.setText(p.getAutor());
         txtTotalPaginas.setText(String.valueOf(p.getTotalPaginas()));
         txtPaginaActual.setText(String.valueOf(p.getPaginaActual()));
-        txtRutaArchivo.setText(p.getRutaArchivo());
         txtNuevaPagina.setText(String.valueOf(p.getPaginaActual()));
         cmbEstadoManual.setValue(p.getEstado());
 
@@ -241,6 +325,9 @@ public class PrincipalController {
     @FXML
     public void handleGuardarPublicacion() {
         try {
+            if (txtCodigo.getText() == null || txtCodigo.getText().isBlank()) {
+                generarCodigoAutomatico();
+            }
             Publicacion nueva = construirPublicacionDesdeFormulario(EstadoLectura.PENDIENTE);
             if (nueva.getPaginaActual() > 0 && nueva.getPaginaActual() < nueva.getTotalPaginas()) {
                 nueva.setEstado(EstadoLectura.EN_LECTURA);
@@ -282,6 +369,18 @@ public class PrincipalController {
             mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Selecciona un texto para eliminar.");
             return;
         }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar Eliminación");
+        confirmacion.setHeaderText("¿Eliminar el texto " + seleccionada.getCodigo() + "?");
+        confirmacion.setContentText("Se eliminará '" + seleccionada.getTitulo()
+                + "' junto con todos sus highlights asociados. Esta acción no se puede deshacer.");
+
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (respuesta.isEmpty() || respuesta.get() != ButtonType.OK) {
+            return;
+        }
+
         try {
             repository.eliminarPublicacion(seleccionada.getCodigo());
             cargarDatosDesdeBD();
@@ -345,7 +444,7 @@ public class PrincipalController {
             modal.setTitle("Marcador Rápido - Captura de Highlights desde Portapapeles");
             modal.initModality(Modality.WINDOW_MODAL);
             modal.initOwner(tablaPublicaciones.getScene().getWindow());
-            modal.setScene(new Scene(root));
+            modal.setScene(crearEscenaConEstilos(root));
             modal.showAndWait();
 
             cargarDatosDesdeBD();
@@ -374,7 +473,7 @@ public class PrincipalController {
             modal.setTitle("Highlights y Exportación Markdown - " + seleccionada.getTitulo());
             modal.initModality(Modality.WINDOW_MODAL);
             modal.initOwner(tablaPublicaciones.getScene().getWindow());
-            modal.setScene(new Scene(root));
+            modal.setScene(crearEscenaConEstilos(root));
             modal.showAndWait();
 
             cargarDatosDesdeBD();
@@ -384,18 +483,25 @@ public class PrincipalController {
         }
     }
 
+    private Scene crearEscenaConEstilos(Parent root) {
+        Scene scene = new Scene(root);
+        URL cssUrl = getClass().getResource("/com/markyread/view/styles.css");
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        }
+        return scene;
+    }
+
     @FXML
     public void handleLimpiarFormulario() {
         tablaPublicaciones.getSelectionModel().clearSelection();
-        txtCodigo.clear();
         txtTitulo.clear();
         txtAutor.clear();
         txtTotalPaginas.clear();
         txtPaginaActual.setText("0");
-        txtRutaArchivo.clear();
         txtAnioPublicacion.clear();
-        txtCodigo.requestFocus();
         actualizarModoFormulario(false, null);
+        txtTitulo.requestFocus();
     }
 
     private Publicacion construirPublicacionDesdeFormulario(EstadoLectura estadoActual)
@@ -413,15 +519,14 @@ public class PrincipalController {
         String codigo = txtCodigo.getText();
         String titulo = txtTitulo.getText();
         String autor = txtAutor.getText();
-        String ruta = txtRutaArchivo.getText();
 
         return switch (tipo) {
             case "Libro Técnico" -> new LibroTecnico(
-                    codigo, titulo, autor, totalPag, pagActual, ruta, estadoActual,
+                    codigo, titulo, autor, totalPag, pagActual, estadoActual,
                     cmbEspecifico1.getValue(), cmbEspecifico2.getValue()
             );
             case "Libro Literario" -> new LibroLiterario(
-                    codigo, titulo, autor, totalPag, pagActual, ruta, estadoActual,
+                    codigo, titulo, autor, totalPag, pagActual, estadoActual,
                     cmbEspecifico1.getValue(), cmbEspecifico2.getValue()
             );
             default -> {
@@ -432,7 +537,7 @@ public class PrincipalController {
                     throw new ValidacionNegocioException("El año de publicación debe ser un número entero válido.");
                 }
                 yield new ArticuloAcademico(
-                        codigo, titulo, autor, totalPag, pagActual, ruta, estadoActual,
+                        codigo, titulo, autor, totalPag, pagActual, estadoActual,
                         anio, cmbEspecifico1.getValue()
                 );
             }

@@ -23,24 +23,22 @@ public abstract class Publicacion implements ExportableMarkdown {
     private String autor;
     private int totalPaginas;
     private int paginaActual;
-    private String rutaArchivo;
     private EstadoLectura estado;
     private final List<Marcador> marcadores;
 
     protected Publicacion(String codigo, String titulo, String autor, int totalPaginas,
-                          int paginaActual, String rutaArchivo, EstadoLectura estado)
+                          int paginaActual, EstadoLectura estado)
             throws ValidacionNegocioException {
         setCodigo(codigo);
         setTitulo(titulo);
         setAutor(autor);
         setTotalPaginas(totalPaginas);
         setPaginaActual(paginaActual);
-        setRutaArchivo(rutaArchivo);
         this.estado = (estado != null) ? estado : EstadoLectura.PENDIENTE;
         this.marcadores = new ArrayList<>();
     }
 
-    // metodos abstract que hacen que obligadamente cada subclase especialize su comportamiento
+    // Métodos abstractos que obligan a cada subclase a especializar su comportamiento
     public abstract String getTipoNombre();
     public abstract double calcularTiempoRestanteMinutos();
     protected abstract String generarMetadatosEspecificosMd();
@@ -54,7 +52,7 @@ public abstract class Publicacion implements ExportableMarkdown {
         return Math.round((paginaActual * 1000.0) / totalPaginas) / 10.0;
     }
 
-    //  actualiza página y transiciona estado ordenado
+    // Actualiza página y transiciona estado ordenado
     public void registrarAvance(int nuevaPagina) throws ValidacionNegocioException, ReglaNegocioException {
         if (this.estado == EstadoLectura.ARCHIVADA) {
             throw new ReglaNegocioException("La publicación está ARCHIVADA y se encuentra en modo solo lectura.");
@@ -72,7 +70,7 @@ public abstract class Publicacion implements ExportableMarkdown {
         }
     }
 
-    // agrega un objeto Marcador ya instanciado validando
+    // Agrega un objeto Marcador ya instanciado validando reglas de negocio
     public void agregarMarcador(Marcador marcador) throws ValidacionNegocioException, ReglaNegocioException {
         if (this.estado == EstadoLectura.ARCHIVADA) {
             throw new ReglaNegocioException("No se pueden añadir marcadores a una publicación ARCHIVADA.");
@@ -104,7 +102,7 @@ public abstract class Publicacion implements ExportableMarkdown {
         this.marcadores.add(marcador);
     }
 
-    //  construye y agrega el Marcador desde datos directos
+    // Construye y agrega el Marcador desde datos directos
     public Marcador agregarMarcador(String idMarcador, int numeroPagina, String tituloSeccion,
                                     String citaDestacada, String notaPersonal, String etiqueta)
             throws ValidacionNegocioException, ReglaNegocioException {
@@ -194,18 +192,6 @@ public abstract class Publicacion implements ExportableMarkdown {
             throw new ValidacionNegocioException("La página actual debe estar entre 0 y " + this.totalPaginas + ".");
         }
         this.paginaActual = paginaActual;
-    }
-
-    public String getRutaArchivo() { return rutaArchivo; }
-    public void setRutaArchivo(String rutaArchivo) throws ValidacionNegocioException {
-        if (rutaArchivo == null || rutaArchivo.isBlank()) {
-            throw new ValidacionNegocioException("La ruta del archivo es obligatoria.");
-        }
-        String lower = rutaArchivo.trim().toLowerCase();
-        if (!lower.endsWith(".txt") && !lower.endsWith(".md") && !lower.endsWith(".pdf")) {
-            throw new ValidacionNegocioException("El archivo debe terminar en .txt, .md o .pdf.");
-        }
-        this.rutaArchivo = rutaArchivo.trim();
     }
 
     public EstadoLectura getEstado() { return estado; }

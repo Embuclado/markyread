@@ -6,15 +6,14 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.markyread.controller.MarcadoresController"
-            prefWidth="1040.0" prefHeight="640.0"
-            style="-fx-background-color: #f4f6f9;">
+            stylesheets="@styles.css"
+            styleClass="root-pane"
+            prefWidth="1040.0" prefHeight="640.0">
 
     <top>
-        <VBox spacing="4.0" style="-fx-background-color: #2f5597; -fx-padding: 12 18 12 18;">
-            <Label fx:id="lblTituloObra" text="Texto seleccionado"
-                   style="-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;"/>
-            <Label fx:id="lblInfoReglaR2" text="Highlights: 0 / 30 (máx. 3 por página)"
-                   style="-fx-text-fill: #d9e1f2; -fx-font-size: 12px;"/>
+        <VBox spacing="4.0" styleClass="top-bar-secondary">
+            <Label fx:id="lblTituloObra" text="Texto seleccionado" styleClass="app-title"/>
+            <Label fx:id="lblInfoReglaR2" text="Highlights: 0 / 30 (máx. 3 por página)" styleClass="sub-title"/>
         </VBox>
     </top>
 
@@ -41,19 +40,16 @@
 
                 <HBox spacing="10.0" alignment="CENTER_LEFT">
                     <Button fx:id="btnEliminarMarcador" text="Eliminar Seleccionado"
-                            onAction="#handleEliminarMarcador"
-                            style="-fx-background-color: #c0392b; -fx-text-fill: white;"/>
+                            onAction="#handleEliminarMarcador" styleClass="btn-danger"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <CheckBox fx:id="chkArchivarAlExportar" text="Archivar texto al exportar"/>
                     <Button fx:id="btnExportarMd" text="Exportar a .MD"
-                            onAction="#handleExportarMarkdown"
-                            style="-fx-background-color: #1e7e34; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                            onAction="#handleExportarMarkdown" styleClass="btn-success"/>
                 </HBox>
             </VBox>
 
-            <VBox spacing="8.0" style="-fx-padding: 12; -fx-background-color: white;">
-                <Label text="Agregar Nuevo Highlight (Ventana Continua)"
-                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1f4e78;"/>
+            <VBox spacing="8.0" styleClass="card-panel">
+                <Label text="Agregar Nuevo Highlight (Ventana Continua)" styleClass="section-heading"/>
 
                 <HBox spacing="10.0">
                     <VBox spacing="4.0" HBox.hgrow="ALWAYS">
@@ -72,8 +68,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="8.0">
                     <Label text="Cita Subrayada (1-500 caracteres):"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="Pegar del Portapapeles" onAction="#handlePegarPortapapeles"
-                            style="-fx-background-color: #e8eef5; -fx-text-fill: #1f4e78; -fx-font-weight: bold;"/>
+                    <Button text="Pegar del Portapapeles" onAction="#handlePegarPortapapeles" styleClass="btn-subtle"/>
                 </HBox>
                 <TextArea fx:id="txtCitaDestacada" prefRowCount="4" wrapText="true"
                           promptText="Pega aquí lo que subrayaste en tu lector..."/>
@@ -87,7 +82,7 @@
                     <Button fx:id="btnAgregarMarcador" text="Guardar Highlight"
                             onAction="#handleAgregarMarcador"
                             maxWidth="Infinity" HBox.hgrow="ALWAYS"
-                            style="-fx-background-color: #1f4e78; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8;"/>
+                            styleClass="btn-primary" style="-fx-padding: 8;"/>
                     <Button fx:id="btnCerrarModal" text="Cerrar" onAction="#handleCerrar"
                             style="-fx-padding: 8 16 8 16;"/>
                 </HBox>

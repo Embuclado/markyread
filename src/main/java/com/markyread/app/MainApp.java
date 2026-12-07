@@ -10,11 +10,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import java.net.URL;
+
 public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        // Inyección de dependencias entre capas: DAOImpl -> Repository -> Controlador
         BibliotecaRepository repository = new BibliotecaRepository(
                 new PublicacionDAOImpl(),
                 new MarcadorDAOImpl()
@@ -26,8 +27,14 @@ public class MainApp extends Application {
         PrincipalController controller = loader.getController();
         controller.setRepository(repository);
 
-        primaryStage.setTitle("MarkyRead — Sistema de Gestión de Lecturas y Marcadores");
-        primaryStage.setScene(new Scene(root));
+        Scene scene = new Scene(root);
+        URL cssUrl = getClass().getResource("/com/markyread/view/styles.css");
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
+        }
+
+        primaryStage.setTitle("MarkyRead - Sistema de Gestión de Lecturas y Highlights");
+        primaryStage.setScene(scene);
         primaryStage.show();
     }
 

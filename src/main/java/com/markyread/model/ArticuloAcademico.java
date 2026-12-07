@@ -2,14 +2,21 @@ package com.markyread.model;
 
 import com.markyread.exception.ValidacionNegocioException;
 
+import java.util.List;
+
 public class ArticuloAcademico extends Publicacion {
+    private static final List<String> INDEXACIONES_VALIDAS = List.of(
+            "WoS", "Scopus", "SciELO", "Latindex", "Sin indexar"
+    );
+
     private int anioPublicacion;
     private String indexacion;
 
-    public ArticuloAcademico(String codigo, String titulo, String autor, int totalPaginas,
-                             int paginaActual, String rutaArchivo, EstadoLectura estado,
-                             int anioPublicacion, String indexacion) throws ValidacionNegocioException {
-        super(codigo, titulo, autor, totalPaginas, paginaActual, rutaArchivo, estado);
+    public ArticuloAcademico(String codigo, String titulo, String autor,
+                             int totalPaginas, int paginaActual,
+                             EstadoLectura estado, int anioPublicacion, String indexacion)
+            throws ValidacionNegocioException {
+        super(codigo, titulo, autor, totalPaginas, paginaActual, estado);
         setAnioPublicacion(anioPublicacion);
         setIndexacion(indexacion);
     }
@@ -21,21 +28,22 @@ public class ArticuloAcademico extends Publicacion {
 
     @Override
     public double calcularTiempoRestanteMinutos() {
-        double recargoIndexacion = switch (indexacion) {
-            case "WoS", "Scopus" -> 15.0;
-            case "SciELO", "Latindex" -> 10.0;
-            default -> 0.0; // Sin indexar
-        };
-        return (getPaginasRestantes() * 4.0) + recargoIndexacion;
+        double factorIndexacion = ("WoS".equalsIgnoreCase(indexacion) || "Scopus".equalsIgnoreCase(indexacion))
+                ? 4.5
+                : 3.5;
+        return getPaginasRestantes() * factorIndexacion;
     }
 
     @Override
     protected String generarMetadatosEspecificosMd() {
-        return "- **Año de publicación:** " + anioPublicacion + "\n" +
-                "- **Indexación:** " + indexacion + "\n";
+        return "- **Año de Publicación:** " + anioPublicacion + "\n"
+                + "- **Indexación:** " + indexacion + "\n";
     }
 
-    public int getAnioPublicacion() { return anioPublicacion; }
+    public int getAnioPublicacion() {
+        return anioPublicacion;
+    }
+
     public void setAnioPublicacion(int anioPublicacion) throws ValidacionNegocioException {
         if (anioPublicacion < 1950 || anioPublicacion > 2026) {
             throw new ValidacionNegocioException("El año de publicación debe estar entre 1950 y 2026.");
@@ -43,10 +51,13 @@ public class ArticuloAcademico extends Publicacion {
         this.anioPublicacion = anioPublicacion;
     }
 
-    public String getIndexacion() { return indexacion; }
+    public String getIndexacion() {
+        return indexacion;
+    }
+
     public void setIndexacion(String indexacion) throws ValidacionNegocioException {
-        if (indexacion == null || indexacion.isBlank()) {
-            throw new ValidacionNegocioException("La indexación es obligatoria para un Artículo Académico.");
+        if (indexacion == null || !INDEXACIONES_VALIDAS.contains(indexacion.trim())) {
+            throw new ValidacionNegocioException("Selecciona una indexación válida para el Artículo Académico.");
         }
         this.indexacion = indexacion.trim();
     }
