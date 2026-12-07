@@ -83,8 +83,8 @@
                 <ComboBox fx:id="cmbTipoPublicacion" maxWidth="Infinity"
                           onAction="#handleCambioTipoFormulario"/>
 
-                <Label text="Código (PUB-TEC-0001 / LIT / ART):"/>
-                <TextField fx:id="txtCodigo" promptText="Ej: PUB-TEC-0014"/>
+                <Label text="Código Autogenerado (C5):"/>
+                <TextField fx:id="txtCodigo" editable="false" styleClass="readonly-field"/>
 
                 <Label text="Título:"/>
                 <TextField fx:id="txtTitulo" promptText="Entre 3 y 120 caracteres"/>
