@@ -49,33 +49,4 @@ CREATE TABLE marcadores (
 );
 
 INSERT INTO publicaciones (
-    codigo, tipo_publicacion, titulo, autor, total_paginas, pagina_actual, ruta_archivo, estado,
-    area_tematica, nivel_dificultad
-) VALUES (
-             'PUB-TEC-0001', 'TECNICO', 'POO en java para dummys', 'quera unmetodo', 464, 120,
-             'docs/clean_code.pdf', 'EN_LECTURA', 'Programación', 'Intermedio'
-         );
-
-INSERT INTO publicaciones (
-    codigo, tipo_publicacion, titulo, autor, total_paginas, pagina_actual, ruta_archivo, estado,
-    genero_literario, idioma_original
-) VALUES (
-             'PUB-LIT-0002', 'LITERARIO', 'Papelucho', 'nomeacuerdo', 224, 0,
-             'docs/ficciones.txt', 'PENDIENTE', 'Cuento', 'Español'
-         );
-
-INSERT INTO publicaciones (
-    codigo, tipo_publicacion, titulo, autor, total_paginas, pagina_actual, estado,
-    anio_publicacion, indexacion
-) VALUES (
-             'PUB-ART-0003', 'ACADEMICO', 'Focus', 'Cal NewPort.', 15, 15,
-             'docs/transformers.pdf', 'FINALIZADA', 2018, 'WoS'
-         );
-
-INSERT INTO marcadores (
-    id_marcador, codigo_publicacion, numero_pagina, titulo_seccion, cita_destacada, nota_personal, etiqueta, fecha_creacion
-) VALUES (
-             'MK-0001', 'PUB-TEC-0001', 42, 'Nombres significativos',
-             'bla bla bla.',
-             'si.', 'Importante', '2026-12-05'
-         );
+    codigo,
