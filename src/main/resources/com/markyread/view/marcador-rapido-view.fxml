@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.markyread.controller.MarcadorRapidoController"
+            prefWidth="640.0" prefHeight="540.0"
+            style="-fx-background-color: #f4f6f9;">
+
+    <top>
+        <VBox spacing="4.0" style="-fx-background-color: #1f4e78; -fx-padding: 14 20 14 20;">
+            <Label text="Marcador Rápido de Highlights"
+                   style="-fx-text-fill: white; -fx-font-size: 17px; -fx-font-weight: bold;"/>
+            <Label text="Copia un fragmento en tu lector (Ctrl+C), elige el texto, indica la página y guarda sin cerrar esta ventana."
+                   style="-fx-text-fill: #d9e1f2; -fx-font-size: 12px;" wrapText="true"/>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="10.0" style="-fx-padding: 18; -fx-background-color: white;">
+            <Label text="1. Texto que estás leyendo:" style="-fx-font-weight: bold;"/>
+            <ComboBox fx:id="cmbLibroLectura" maxWidth="Infinity" onAction="#handleCambioLibro"/>
+
+            <Label fx:id="lblDetalleLibro" text="Rango de páginas: 1 - 100 | Highlights: 0 / 30"
+                   style="-fx-text-fill: #2f5597; -fx-font-size: 12px;"/>
+
+            <HBox spacing="12.0" alignment="CENTER_LEFT">
+                <VBox spacing="4.0" prefWidth="150.0">
+                    <Label text="2. N° de Página:" style="-fx-font-weight: bold;"/>
+                    <TextField fx:id="txtPaginaHighlight" promptText="Ej: 45"/>
+                </VBox>
+                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                    <Label text="Etiqueta del Highlight:" style="-fx-font-weight: bold;"/>
+                    <ComboBox fx:id="cmbEtiquetaRapida" maxWidth="Infinity"/>
+                </VBox>
+            </HBox>
+
+            <CheckBox fx:id="chkActualizarProgreso" selected="true"
+                      text="Actualizar también mi página actual de lectura si esta página es mayor"/>
+
+            <Label text="3. Título de Sección / Capítulo (3-80 caracteres):" style="-fx-font-weight: bold;"/>
+            <TextField fx:id="txtSeccionRapida" promptText="Ej: Cap. 3 - Inyección de Dependencias"/>
+
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <Label text="4. Cita Subrayada (pegada automáticamente del portapapeles):"
+                       style="-fx-font-weight: bold;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Pegar del Portapapeles" onAction="#handlePegarPortapapeles"
+                        style="-fx-background-color: #e8eef5; -fx-text-fill: #1f4e78; -fx-font-weight: bold;"/>
+            </HBox>
+            <TextArea fx:id="txtCitaRapida" prefRowCount="4" wrapText="true"
+                      promptText="Aquí aparece el texto copiado con Ctrl+C (1-500 caracteres)..."/>
+
+            <Label text="5. Nota o idea personal (opcional):" style="-fx-font-weight: bold;"/>
+            <TextField fx:id="txtNotaRapida" promptText="Comentario breve para recordar por qué lo subrayaste"/>
+
+            <Label fx:id="lblFeedbackRapido" text=""
+                   style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+
+            <HBox spacing="10.0" style="-fx-padding: 6 0 0 0;">
+                <Button text="Guardar Highlight y Seguir Leyendo"
+                        onAction="#handleGuardarHighlightRapido"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                        style="-fx-background-color: #1e7e34; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 9;"/>
+                <Button text="Cerrar" onAction="#handleCerrar" style="-fx-padding: 9 18 9 18;"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

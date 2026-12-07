@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.markyread.controller.MarcadoresController"
+            prefWidth="1040.0" prefHeight="640.0"
+            style="-fx-background-color: #f4f6f9;">
+
+    <top>
+        <VBox spacing="4.0" style="-fx-background-color: #2f5597; -fx-padding: 12 18 12 18;">
+            <Label fx:id="lblTituloObra" text="Texto seleccionado"
+                   style="-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;"/>
+            <Label fx:id="lblInfoReglaR2" text="Highlights: 0 / 30 (máx. 3 por página)"
+                   style="-fx-text-fill: #d9e1f2; -fx-font-size: 12px;"/>
+        </VBox>
+    </top>
+
+    <center>
+        <SplitPane dividerPositions="0.58" style="-fx-padding: 10;">
+            <VBox spacing="8.0" style="-fx-padding: 6;">
+                <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                    <Tab text="Highlights Guardados">
+                        <TableView fx:id="tablaMarcadores">
+                            <columns>
+                                <TableColumn fx:id="colIdMarcador" text="ID" prefWidth="95.0"/>
+                                <TableColumn fx:id="colPagina" text="Pág." prefWidth="50.0"/>
+                                <TableColumn fx:id="colEtiqueta" text="Etiqueta" prefWidth="95.0"/>
+                                <TableColumn fx:id="colSeccion" text="Sección" prefWidth="135.0"/>
+                                <TableColumn fx:id="colCita" text="Cita Subrayada" prefWidth="195.0"/>
+                            </columns>
+                        </TableView>
+                    </Tab>
+                    <Tab text="Vista Previa Markdown (.md)">
+                        <TextArea fx:id="txtVistaPreviaMd" editable="false" wrapText="true"
+                                  style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;"/>
+                    </Tab>
+                </TabPane>
+
+                <HBox spacing="10.0" alignment="CENTER_LEFT">
+                    <Button fx:id="btnEliminarMarcador" text="Eliminar Seleccionado"
+                            onAction="#handleEliminarMarcador"
+                            style="-fx-background-color: #c0392b; -fx-text-fill: white;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="chkArchivarAlExportar" text="Archivar texto al exportar"/>
+                    <Button fx:id="btnExportarMd" text="Exportar a .MD"
+                            onAction="#handleExportarMarkdown"
+                            style="-fx-background-color: #1e7e34; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="8.0" style="-fx-padding: 12; -fx-background-color: white;">
+                <Label text="Agregar Nuevo Highlight (Ventana Continua)"
+                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1f4e78;"/>
+
+                <HBox spacing="10.0">
+                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                        <Label text="N° Página:"/>
+                        <TextField fx:id="txtPaginaMarcador" promptText="1..N"/>
+                    </VBox>
+                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                        <Label text="Etiqueta:"/>
+                        <ComboBox fx:id="cmbEtiqueta" maxWidth="Infinity"/>
+                    </VBox>
+                </HBox>
+
+                <Label text="Título de Sección (3-80 caracteres):"/>
+                <TextField fx:id="txtTituloSeccion" promptText="Ej: Capítulo 2 - Polimorfismo"/>
+
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label text="Cita Subrayada (1-500 caracteres):"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Pegar del Portapapeles" onAction="#handlePegarPortapapeles"
+                            style="-fx-background-color: #e8eef5; -fx-text-fill: #1f4e78; -fx-font-weight: bold;"/>
+                </HBox>
+                <TextArea fx:id="txtCitaDestacada" prefRowCount="4" wrapText="true"
+                          promptText="Pega aquí lo que subrayaste en tu lector..."/>
+
+                <Label text="Nota Personal (opcional, máx. 300 caracteres):"/>
+                <TextArea fx:id="txtNotaPersonal" prefRowCount="2" wrapText="true"/>
+
+                <Label fx:id="lblFeedbackManual" text="" style="-fx-font-weight: bold; -fx-font-size: 12px;"/>
+
+                <HBox spacing="8.0" style="-fx-padding: 6 0 0 0;">
+                    <Button fx:id="btnAgregarMarcador" text="Guardar Highlight"
+                            onAction="#handleAgregarMarcador"
+                            maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            style="-fx-background-color: #1f4e78; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8;"/>
+                    <Button fx:id="btnCerrarModal" text="Cerrar" onAction="#handleCerrar"
+                            style="-fx-padding: 8 16 8 16;"/>
+                </HBox>
+            </VBox>
+        </SplitPane>
+    </center>
+</BorderPane>
